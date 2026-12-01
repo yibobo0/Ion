@@ -3,11 +3,12 @@
     <Project Path="Ion.Shell/Ion.Shell.csproj" />
   </Folder>
   <Folder Name="/Core/">
+    <Project Path="Ion.Core/Ion.Core.csproj" />
+    <Project Path="Ion.Engine/Ion.Engine.csproj" Id="b487cd8d-36f0-42de-b591-8c36c34cf4ee" />
     <Project Path="Ion.Infrastructure/Ion.Infrastructure.csproj" />
     <Project Path="Ion.Services/Ion.Services.csproj" />
     <Project Path="Ion.Shared.UI/Ion.Shared.UI.csproj" />
     <Project Path="Ion.Shared/Ion.Shared.csproj" />
-    <Project Path="Ion.Core/Ion.Core.csproj" />
   </Folder>
   <Folder Name="/Hardware/">
     <Project Path="Ion.Hardware.Camera.Basler/Ion.Hardware.Camera.Basler.csproj" />
@@ -15,9 +16,9 @@
     <Project Path="Ion.Hardware.Camera.Mock/Ion.Hardware.Camera.Mock.csproj" />
     <Project Path="Ion.Hardware.Camera/Ion.Hardware.Camera.csproj" />
     <Project Path="Ion.Hardware.Core/Ion.Hardware.Core.csproj" />
-    <Project Path="Ion.Hardware.Motion.Mock/Ion.Hardware.Motion.Mock.csproj" />
     <Project Path="Ion.Hardware.Motion.Googol/Ion.Hardware.Motion.Googol.csproj" />
-    <Project Path="Ion.Hareware.Motion/Ion.Hardware.Motion.csproj" />
+    <Project Path="Ion.Hardware.Motion.Mock/Ion.Hardware.Motion.Mock.csproj" />
+    <Project Path="Ion.Hardware.Motion/Ion.Hardware.Motion.csproj" />
   </Folder>
   <Folder Name="/Modules/">
     <Project Path="Ion.Modules.Administration/Ion.Modules.Administration.csproj" />
