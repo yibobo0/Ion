@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Prism.DryIoc" Version="9.0.537" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ions.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Services\Ion.Services.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Initialization\Ion.Modules.Initialization.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Login\Ion.Modules.Login.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Administration\Ion.Modules.Administration.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Analysis\Ion.Modules.Analysis.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Main\Ion.Modules.Main.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Settings\Ion.Modules.Settings.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

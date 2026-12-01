@@ -1,0 +1,132 @@
+<UserControl x:Class="Ion.Modules.Administration.Views.RolesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </UserControl.Resources>
+    <Grid Margin="24,16,24,8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,12">
+            <TextBlock Text="角色权限" Style="{StaticResource IonPageTitle}" />
+            <TextBlock Text="管理角色和角色可访问的页面。" Style="{StaticResource IonSecondaryText}" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Padding="12"
+                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,8">
+                        <ui:Button DockPanel.Dock="Right" Content="新建角色" Appearance="Secondary"
+                                   Command="{Binding NewRoleCommand}" />
+                        <TextBlock Text="角色" Style="{StaticResource IonSectionTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ListBox ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
+                             AutomationProperties.Name="角色列表" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource IonSelectableItem}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding UserCount, StringFormat={}{0} 个用户}"
+                                                   Style="{StaticResource IonSecondaryText}" />
+                                        <TextBlock Text=" · 内置">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource IonSecondaryText}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsBuiltIn}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Grid Grid.Column="1" Margin="24,0,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Width="440" HorizontalAlignment="Left" Margin="0,0,12,0">
+                        <TextBlock Text="角色信息" Style="{StaticResource IonSectionTitle}" Margin="0,0,0,12" />
+                        <Label Content="角色名称" Target="{Binding ElementName=RoleNameInput}" Style="{StaticResource IonFormField}" />
+                        <ui:TextBox x:Name="RoleNameInput" Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"
+                                    IsReadOnly="{Binding IsBuiltIn}" MaxLength="64" />
+                        <TextBlock Text="请输入角色名称" Style="{StaticResource IonFieldError}"
+                                   Visibility="{Binding HasRoleNameError, Converter={StaticResource BoolToVisibility}}" />
+
+                        <Label Content="描述" Target="{Binding ElementName=DescriptionInput}" Style="{StaticResource IonFormField}" Margin="0,12,0,8" />
+                        <ui:TextBox x:Name="DescriptionInput" Text="{Binding EditDescription, UpdateSourceTrigger=PropertyChanged}" MaxLength="256" />
+
+                        <TextBlock Text="页面权限" Style="{StaticResource IonSectionTitle}" Margin="0,20,0,8" />
+                        <TextBlock Text="内置管理员拥有全部页面权限，名称和权限固定。" Style="{StaticResource IonSecondaryText}"
+                                   Margin="0,0,0,8" Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVisibility}}" />
+                        <ItemsControl ItemsSource="{Binding PermissionGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,8" Padding="12" CornerRadius="6"
+                                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding GroupName}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                            <ItemsControl ItemsSource="{Binding Items}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked}" Margin="0,0,20,0"
+                                                                  IsEnabled="{Binding DataContext.ArePermissionsEditable, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="1" Style="{StaticResource IonFormFooter}">
+                    <StackPanel>
+                        <ui:InfoBar IsOpen="{Binding HasStatusMessage, Mode=OneWay}" Severity="{Binding StatusSeverity}"
+                                    Message="{Binding StatusMessage}" IsClosable="False" Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Content="保存" MinWidth="96" Appearance="Primary" Command="{Binding SaveCommand}" />
+                            <ui:Button Content="删除" Margin="8,0,0,0" Appearance="Secondary" Command="{Binding DeleteCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

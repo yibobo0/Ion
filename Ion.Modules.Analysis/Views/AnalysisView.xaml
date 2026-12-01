@@ -1,0 +1,97 @@
+<UserControl x:Class="Ion.Modules.Analysis.Views.AnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:plot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+             xmlns:views="clr-namespace:Ion.Modules.Analysis.Views"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <UserControl.Resources>
+        <Style x:Key="ChartCard" TargetType="Border">
+            <Setter Property="Margin" Value="24,16,24,20" />
+            <Setter Property="Padding" Value="18,14" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DividerStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="24,16,24,10">
+            <TextBlock DockPanel.Dock="Right" Text="模拟数据 · ScottPlot 5 / LiveCharts2"
+                       Style="{StaticResource IonSecondaryText}" VerticalAlignment="Center" />
+            <TextBlock Text="数据分析" Style="{StaticResource IonPageTitle}" />
+        </DockPanel>
+
+        <TabControl Grid.Row="1" SelectedIndex="0"
+                    Style="{StaticResource IonModuleTabs}" ItemContainerStyle="{StaticResource IonModuleTab}"
+                    AutomationProperties.Name="分析视图">
+            <TabItem Header="历史趋势">
+                <Border Style="{StaticResource ChartCard}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <ui:Button DockPanel.Dock="Right" Content="重置视图" Click="ResetHistoryView"
+                                       VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="设备温度趋势" Style="{StaticResource IonSectionTitle}" />
+                                <TextBlock Text="60 秒采样记录 · 实测温度与目标值" Style="{StaticResource IonSecondaryText}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <plot:WpfPlot x:Name="HistoryPlot" AutomationProperties.Name="设备温度趋势图" />
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="实时波形">
+                <Border Style="{StaticResource ChartCard}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:Button x:Name="PlaybackButton" Content="暂停" Appearance="Primary"
+                                           Click="TogglePlayback" MinWidth="80" />
+                                <ui:Button Content="重置演示" Click="ResetLiveDemo" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="双通道传感器信号" Style="{StaticResource IonSectionTitle}" />
+                                <TextBlock Text="10 Hz 采样 · 最近 20 秒" Style="{StaticResource IonSecondaryText}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <Border DockPanel.Dock="Bottom" Padding="0,10,0,0">
+                            <DockPanel>
+                                <TextBlock x:Name="PlaybackStatus" Text="采样中" DockPanel.Dock="Right"
+                                           Style="{StaticResource IonSecondaryText}" />
+                                <TextBlock x:Name="LatestSample" FontSize="13" />
+                            </DockPanel>
+                        </Border>
+                        <plot:WpfPlot x:Name="LivePlot" AutomationProperties.Name="实时传感器波形"
+                                      IsVisibleChanged="OnLivePlotVisibilityChanged" />
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="强度热图">
+                <Border Style="{StaticResource ChartCard}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <ui:Button DockPanel.Dock="Right" Content="重置视图" Click="ResetHeatmapView"
+                                       VerticalAlignment="Center" />
+                            <StackPanel>
+                                <TextBlock Text="相机灰度强度" Style="{StaticResource IonSectionTitle}" />
+                                <TextBlock Text="128 × 72 像素 · 颜色表示归一化亮度" Style="{StaticResource IonSecondaryText}" />
+                            </StackPanel>
+                        </DockPanel>
+                        <plot:WpfPlot x:Name="HeatmapPlot" AutomationProperties.Name="相机灰度强度热图" />
+                    </DockPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem Header="检测统计">
+                <views:InspectionChartsView Margin="24,16,24,20" />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

@@ -1,0 +1,29 @@
+<ui:FluentWindow x:Class="Ion.Modules.Initialization.Views.InitializationWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 x:ClassModifier="internal"
+                 Title="Ion 系统初始化"
+                 Width="480"
+                 Height="300"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="Ion" ShowMinimize="False" ShowMaximize="False" />
+        <StackPanel Grid.Row="1" Margin="32,0,32,24" VerticalAlignment="Center">
+            <ui:SymbolIcon Symbol="Settings24" FontSize="32" HorizontalAlignment="Left" />
+            <TextBlock Text="正在初始化系统" Style="{StaticResource IonPageTitle}" Margin="0,12,0,8" />
+            <TextBlock x:Name="StageText" Style="{StaticResource IonSecondaryText}"
+                       AutomationProperties.LiveSetting="Polite" />
+            <ProgressBar x:Name="InitializationProgress" Height="6" Margin="0,20,0,0"
+                         AutomationProperties.Name="初始化进度" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

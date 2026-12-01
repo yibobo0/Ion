@@ -1,0 +1,57 @@
+<ui:FluentWindow x:Class="Ion.Modules.Login.Views.LoginWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:prism="http://prismlibrary.com/"
+                 prism:ViewModelLocator.AutoWireViewModel="True"
+                 Title="Ion 登录"
+                 Width="460"
+                 Height="520"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round"
+                 KeyDown="OnWindowKeyDown">
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+    </ui:FluentWindow.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="Ion" ShowMaximize="False" ShowMinimize="False" />
+
+        <StackPanel Grid.Row="1" Margin="32,20,32,24" VerticalAlignment="Top">
+            <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="32" HorizontalAlignment="Left" />
+            <TextBlock Text="登录 Ion 视觉控制平台" Style="{StaticResource IonPageTitle}"
+                       TextWrapping="Wrap" Margin="0,12,0,4" />
+            <TextBlock Text="请使用系统账号登录。" FontSize="14"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,24" />
+
+            <Label Content="用户名" Target="{Binding ElementName=UserNameInput}" Style="{StaticResource IonFormField}" />
+            <ui:TextBox x:Name="UserNameInput" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"
+                        PlaceholderText="请输入用户名" MaxLength="64" />
+            <TextBlock Text="请输入用户名" Style="{StaticResource IonFieldError}"
+                       Visibility="{Binding HasUserNameError, Converter={StaticResource BoolToVisibility}}" />
+
+            <Label Content="密码" Target="{Binding ElementName=PasswordInput}" Style="{StaticResource IonFormField}" Margin="0,12,0,8" />
+            <ui:PasswordBox x:Name="PasswordInput" PlaceholderText="请输入密码" MaxLength="64"
+                            PasswordChanged="OnPasswordChanged" />
+            <TextBlock Text="请输入密码" Style="{StaticResource IonFieldError}"
+                       Visibility="{Binding HasPasswordError, Converter={StaticResource BoolToVisibility}}" />
+
+            <Grid Margin="0,20,0,0">
+                <ui:Button Content="登录" Height="40" HorizontalAlignment="Stretch" Appearance="Primary"
+                           IsDefault="True" Command="{Binding LoginCommand}"
+                           CommandParameter="{Binding ElementName=PasswordInput}" />
+                <ui:ProgressRing Width="18" Height="18" Margin="0,0,12,0" HorizontalAlignment="Right"
+                                 IsHitTestVisible="False" IsIndeterminate="True"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+            </Grid>
+            <ui:InfoBar IsOpen="{Binding HasError, Mode=OneWay}" Severity="Error"
+                        Message="{Binding ErrorMessage}" IsClosable="False" Margin="0,8,0,0" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

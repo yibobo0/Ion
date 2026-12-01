@@ -1,0 +1,27 @@
+<UserControl x:Class="Ion.Modules.Administration.Views.AdministrationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True">
+    <TabControl Margin="0,8,0,0"
+                Style="{StaticResource IonModuleTabs}"
+                AutomationProperties.Name="系统管理选项卡"
+                AutomationProperties.AutomationId="AdministrationTabs"
+                ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab}">
+        <TabControl.ItemContainerStyle>
+            <Style TargetType="TabItem" BasedOn="{StaticResource IonModuleTab}">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            </Style>
+        </TabControl.ItemContainerStyle>
+        <TabControl.ItemTemplate>
+            <DataTemplate>
+                <TextBlock Text="{Binding Title}" />
+            </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.ContentTemplate>
+            <DataTemplate>
+                <ContentPresenter Content="{Binding Content}" />
+            </DataTemplate>
+        </TabControl.ContentTemplate>
+    </TabControl>
+</UserControl>
