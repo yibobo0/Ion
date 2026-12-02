@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Ions.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
     <ProjectReference Include="..\Ion.Infrastructure\Ion.Infrastructure.csproj" />
   </ItemGroup>
 

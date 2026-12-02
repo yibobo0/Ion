@@ -19,10 +19,14 @@
     <Project Path="Ion.Hardware.Motion.Googol/Ion.Hardware.Motion.Googol.csproj" />
     <Project Path="Ion.Hardware.Motion.Mock/Ion.Hardware.Motion.Mock.csproj" />
     <Project Path="Ion.Hardware.Motion/Ion.Hardware.Motion.csproj" />
+    <Project Path="Ion.Hardware.Temperature/Ion.Hardware.Temperature.csproj" />
+    <Project Path="Ion.Hardware.Temperature.Mock/Ion.Hardware.Temperature.Mock.csproj" />
+    <Project Path="Ion.Hardware.Temperature.ZTIO/Ion.Hardware.Temperature.ZTIO.csproj" />
   </Folder>
   <Folder Name="/Modules/">
     <Project Path="Ion.Modules.Administration/Ion.Modules.Administration.csproj" />
     <Project Path="Ion.Modules.Analysis/Ion.Modules.Analysis.csproj" />
+    <Project Path="Ion.Modules.Debug/Ion.Modules.Debug.csproj" />
     <Project Path="Ion.Modules.Initialization/Ion.Modules.Initialization.csproj" />
     <Project Path="Ion.Modules.Login/Ion.Modules.Login.csproj" />
     <Project Path="Ion.Modules.Main/Ion.Modules.Main.csproj" />

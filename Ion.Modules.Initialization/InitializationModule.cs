@@ -1,5 +1,6 @@
 using System.IO;
 using Ion.Core.Configuration;
+using Ion.Engine.Facades;
 using Ion.Infrastructure.Data;
 using Ion.Modules.Initialization.Views;
 using Microsoft.Extensions.Configuration;
@@ -9,7 +10,7 @@ using Prism.Modularity;
 namespace Ion.Modules.Initialization
 {
     /// <summary>
-    /// 启动初始化：读取配置 → 建库建表 → 写入种子数据；后续硬件连接也放这里。
+    /// 启动初始化：读取配置 → 建库建表 → 写入种子数据；登录后驱动硬件初始化。
     /// 该模块在其它模块之前注册，保证后面的模块和登录时数据库已经就绪。
     /// </summary>
     public class InitializationModule : IModule
@@ -34,11 +35,15 @@ namespace Ion.Modules.Initialization
 
         public void OnInitialized(IContainerProvider containerProvider)
         {
-            // TODO: 硬件连接（相机、运动控制卡）在这里初始化。
-            // 需要把连接结果反馈到界面时，可以通过 containerProvider 解析服务或事件聚合器发布状态。
+            // 硬件初始化放在登录后的 RunPostLoginInitialization（需要进度展示窗口）。
         }
 
-        public static bool RunPostLoginInitialization() => new InitializationWindow().ShowDialog() == true;
+        /// <summary>登录通过后执行：驱动 IHardwareFacade 初始化并连接全部硬件。</summary>
+        public static bool RunPostLoginInitialization(IContainerProvider containerProvider)
+        {
+            IHardwareFacade facade = containerProvider.Resolve<IHardwareFacade>();
+            return new InitializationWindow(facade).ShowDialog() == true;
+        }
 
         private static AppOptions LoadOptions()
         {

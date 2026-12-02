@@ -152,6 +152,14 @@ namespace Ion.Modules.Main.ViewModels
 
             MenuItems.Add(new MainMenuEntry
             {
+                Key = "debug",
+                Title = "调试",
+                ViewName = ViewNames.Debug,
+                Icon = SymbolRegular.Bug24,
+            });
+
+            MenuItems.Add(new MainMenuEntry
+            {
                 Key = "about",
                 Title = "关于",
                 ViewName = ViewNames.About,

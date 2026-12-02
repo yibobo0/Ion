@@ -1,45 +1,35 @@
-using System.Windows.Threading;
+using Ion.Engine.Facades;
 using Wpf.Ui.Controls;
 
 namespace Ion.Modules.Initialization.Views
 {
     internal partial class InitializationWindow : FluentWindow
     {
-        private static readonly string[] Stages =
-        [
-            "正在加载系统配置…",
-            "正在模拟检查设备连接…",
-            "正在准备工作区…",
-        ];
+        private readonly IHardwareFacade _hardwareFacade;
 
-        private readonly DispatcherTimer _stageTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-        private int _stageIndex;
-
-        public InitializationWindow()
+        public InitializationWindow(IHardwareFacade hardwareFacade)
         {
+            _hardwareFacade = hardwareFacade;
             InitializeComponent();
-            ShowStage();
-            ContentRendered += (_, _) => _stageTimer.Start();
-            Closed += (_, _) => _stageTimer.Stop();
-            _stageTimer.Tick += OnStageTick;
+            ContentRendered += OnContentRendered;
         }
 
-        private void OnStageTick(object? sender, EventArgs e)
+        private async void OnContentRendered(object? sender, EventArgs e)
         {
-            _stageIndex++;
-            if (_stageIndex == Stages.Length)
+            StageText.Text = "正在初始化硬件…";
+            InitializationProgress.IsIndeterminate = true;
+
+            try
             {
+                await _hardwareFacade.InitializeAsync();
                 DialogResult = true;
-                return;
             }
-
-            ShowStage();
-        }
-
-        private void ShowStage()
-        {
-            StageText.Text = Stages[_stageIndex];
-            InitializationProgress.Value = _stageIndex * 100.0 / Stages.Length;
+            catch (Exception ex)
+            {
+                StageText.Text = $"硬件初始化失败：{ex.Message}";
+                InitializationProgress.IsIndeterminate = false;
+                InitializationProgress.Value = 100;
+            }
         }
     }
 }

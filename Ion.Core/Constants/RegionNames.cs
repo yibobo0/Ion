@@ -24,6 +24,8 @@ namespace Ion.Core.Constants
         public const string Users = "UsersView";
 
         public const string Roles = "RolesView";
+
+        public const string Debug = "DebugView";
     }
 
     public static class NavigationParameterNames

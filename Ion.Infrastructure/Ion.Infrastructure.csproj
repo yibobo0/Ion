@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Ions.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
   </ItemGroup>
 
 </Project>

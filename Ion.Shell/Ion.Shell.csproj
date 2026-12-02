@@ -11,10 +11,23 @@
   <ItemGroup>
     <PackageReference Include="Prism.DryIoc" Version="9.0.537" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
+    <PackageReference Include="Serilog" Version="4.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Ions.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Engine\Ion.Engine.csproj" />
+    <ProjectReference Include="..\Ion.Infrastructure\Ion.Infrastructure.csproj" />
+    <ProjectReference Include="..\Ion.Hardware.Core\Ion.Hardware.Core.csproj" />
+    <ProjectReference Include="..\Ion.Hardware.Temperature\Ion.Hardware.Temperature.csproj" />
+    <ProjectReference Include="..\Ion.Hardware.Temperature.ZTIO\Ion.Hardware.Temperature.ZTIO.csproj" />
+    <ProjectReference Include="..\Ion.Hardware.Temperature.Mock\Ion.Hardware.Temperature.Mock.csproj" />
     <ProjectReference Include="..\Ion.Services\Ion.Services.csproj" />
     <ProjectReference Include="..\Ion.Modules.Initialization\Ion.Modules.Initialization.csproj" />
     <ProjectReference Include="..\Ion.Modules.Login\Ion.Modules.Login.csproj" />
@@ -22,6 +35,7 @@
     <ProjectReference Include="..\Ion.Modules.Analysis\Ion.Modules.Analysis.csproj" />
     <ProjectReference Include="..\Ion.Modules.Main\Ion.Modules.Main.csproj" />
     <ProjectReference Include="..\Ion.Modules.Settings\Ion.Modules.Settings.csproj" />
+    <ProjectReference Include="..\Ion.Modules.Debug\Ion.Modules.Debug.csproj" />
   </ItemGroup>
 
   <ItemGroup>

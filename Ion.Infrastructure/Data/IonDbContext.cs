@@ -1,3 +1,4 @@
+using Ion.Core.Entities;
 using Ion.Core.Entities.Auth;
 using Ion.Core.Permissions;
 using Ion.Core.Security;
@@ -54,7 +55,8 @@ namespace Ion.Infrastructure.Data
                 typeof(User),
                 typeof(Role),
                 typeof(Permission),
-                typeof(RolePermission));
+                typeof(RolePermission),
+                typeof(TemperatureSample));
         }
 
         /// <summary>种子数据：页面权限清单、内置管理员角色与默认账号。</summary>

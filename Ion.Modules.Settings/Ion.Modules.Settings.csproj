@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Prism.Wpf" Version="9.0.537" />
-    <ProjectReference Include="..\Ions.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
   </ItemGroup>
 
 </Project>

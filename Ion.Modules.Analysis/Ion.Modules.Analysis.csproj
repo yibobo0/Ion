@@ -12,7 +12,7 @@
     <PackageReference Include="Prism.Wpf" Version="9.0.537" />
     <PackageReference Include="ScottPlot.WPF" Version="5.1.59" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
-    <ProjectReference Include="..\Ions.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
   </ItemGroup>
 
 </Project>
