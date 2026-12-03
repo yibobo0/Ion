@@ -1,7 +1,7 @@
 using System.Windows.Controls;
-using Ion.Core.Constants;
 using Ion.Modules.Administration.ViewModels;
 using Ion.Modules.Administration.Views;
+using Ion.Shared.UI.Constants;
 using Prism.Ioc;
 using Prism.Modularity;
 

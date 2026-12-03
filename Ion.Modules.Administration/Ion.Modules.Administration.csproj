@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
     <ProjectReference Include="..\Ion.Services\Ion.Services.csproj" />
+    <ProjectReference Include="..\Ion.Shared.UI\Ion.Shared.UI.csproj" />
   </ItemGroup>
 
 </Project>

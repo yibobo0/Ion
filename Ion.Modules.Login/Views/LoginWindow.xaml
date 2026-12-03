@@ -13,9 +13,6 @@
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round"
                  KeyDown="OnWindowKeyDown">
-    <ui:FluentWindow.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-    </ui:FluentWindow.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

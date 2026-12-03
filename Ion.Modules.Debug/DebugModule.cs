@@ -1,5 +1,5 @@
-using Ion.Core.Constants;
 using Ion.Modules.Debug.Views;
+using Ion.Shared.UI.Constants;
 using Prism.Ioc;
 using Prism.Modularity;
 

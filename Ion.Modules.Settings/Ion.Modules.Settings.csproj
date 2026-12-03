@@ -10,6 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Prism.Wpf" Version="9.0.537" />
     <ProjectReference Include="..\Ion.Core\Ion.Core.csproj" />
+    <ProjectReference Include="..\Ion.Shared.UI\Ion.Shared.UI.csproj" />
   </ItemGroup>
 
 </Project>

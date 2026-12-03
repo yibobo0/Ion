@@ -1,5 +1,3 @@
-using Ion.Core.Constants;
-
 namespace Ion.Core.Permissions
 {
     /// <summary>一个可被授权的页面。</summary>
@@ -7,7 +5,6 @@ namespace Ion.Core.Permissions
         string Key,
         string Name,
         string GroupName,
-        string ViewName,
         string Icon,
         int SortOrder,
         bool RequiresPermission = true);
@@ -25,14 +22,14 @@ namespace Ion.Core.Permissions
 
         public static IReadOnlyList<PageDefinition> AdministrationPages { get; } =
         [
-            new(Users, "用户管理", "系统管理", ViewNames.Users, "People24", 10),
-            new(Roles, "角色权限", "系统管理", ViewNames.Roles, "ShieldTask24", 20),
+            new(Users, "用户管理", "系统管理", "People24", 10),
+            new(Roles, "角色权限", "系统管理", "ShieldTask24", 20),
         ];
 
         public static IReadOnlyList<PageDefinition> Pages { get; } =
         [
-            new(Home, "首页", "常规", ViewNames.Home, "Home24", 0, RequiresPermission: false),
-            new(Analysis, "分析", "常规", ViewNames.Analysis, "DataLine24", 1, RequiresPermission: false),
+            new(Home, "首页", "常规", "Home24", 0, RequiresPermission: false),
+            new(Analysis, "分析", "常规", "DataLine24", 1, RequiresPermission: false),
             .. AdministrationPages,
         ];
 

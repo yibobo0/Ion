@@ -1,4 +1,4 @@
-namespace Ion.Core.Constants
+namespace Ion.Shared.UI.Constants
 {
     public static class RegionNames
     {

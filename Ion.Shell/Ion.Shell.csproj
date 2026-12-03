@@ -29,6 +29,7 @@
     <ProjectReference Include="..\Ion.Hardware.Temperature.ZTIO\Ion.Hardware.Temperature.ZTIO.csproj" />
     <ProjectReference Include="..\Ion.Hardware.Temperature.Mock\Ion.Hardware.Temperature.Mock.csproj" />
     <ProjectReference Include="..\Ion.Services\Ion.Services.csproj" />
+    <ProjectReference Include="..\Ion.Shared.UI\Ion.Shared.UI.csproj" />
     <ProjectReference Include="..\Ion.Modules.Initialization\Ion.Modules.Initialization.csproj" />
     <ProjectReference Include="..\Ion.Modules.Login\Ion.Modules.Login.csproj" />
     <ProjectReference Include="..\Ion.Modules.Administration\Ion.Modules.Administration.csproj" />

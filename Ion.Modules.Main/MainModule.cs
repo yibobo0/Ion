@@ -1,6 +1,6 @@
-using Ion.Core.Constants;
 using Ion.Modules.Main.ViewModels;
 using Ion.Modules.Main.Views;
+using Ion.Shared.UI.Constants;
 using Prism.Ioc;
 using Prism.Modularity;
 

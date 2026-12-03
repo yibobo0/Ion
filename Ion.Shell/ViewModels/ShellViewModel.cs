@@ -1,5 +1,5 @@
 using System.Windows;
-using Ion.Core.Constants;
+using Ion.Shared.UI.Constants;
 using Prism.Mvvm;
 using Prism.Navigation.Regions;
 
