@@ -10,12 +10,13 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <StackPanel>
             <TextBlock Text="设备调试" Style="{StaticResource IonPageTitle}" />
-            <TextBlock Text="温控仪设备状态与实时遥测" Style="{StaticResource IonSecondaryText}" Margin="0,4,0,16" />
+            <TextBlock Text="PLC 与温控仪实时遥测" Style="{StaticResource IonSecondaryText}" Margin="0,4,0,16" />
         </StackPanel>
 
         <Grid Grid.Row="1" Margin="0,0,0,20">
@@ -44,7 +45,23 @@
             </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="2">
+        <StackPanel Grid.Row="2" Margin="0,0,0,20">
+            <TextBlock Text="{Binding ReconnectError}" TextWrapping="Wrap">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource IonSecondaryText}">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <TextBlock Text="PLC 快照" Style="{StaticResource IonSectionTitle}" />
+            <TextBlock Text="{Binding PlcStatus}" Margin="0,8,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="3">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />

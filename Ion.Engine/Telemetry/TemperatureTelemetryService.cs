@@ -19,6 +19,7 @@ public sealed class TemperatureTelemetryService : ITemperatureTelemetryService
     private readonly TimeSpan _interval;
     private CancellationTokenSource? _cts;
     private Task? _loopTask;
+    private readonly SemaphoreSlim _lifecycle = new(1, 1);
     private readonly object _latestLock = new();
     private TemperatureSnapshot? _latest;
 
@@ -41,20 +42,33 @@ public sealed class TemperatureTelemetryService : ITemperatureTelemetryService
 
     public void Start()
     {
-        if (_loopTask is not null)
+        _lifecycle.Wait();
+        try
         {
-            return;
+            if (_loopTask is not null) return;
+            _cts = new CancellationTokenSource();
+            CancellationToken token = _cts.Token;
+            _loopTask = Task.Run(() => LoopAsync(token));
         }
-
-        _cts = new CancellationTokenSource();
-        _loopTask = Task.Run(() => LoopAsync(_cts.Token));
+        finally { _lifecycle.Release(); }
     }
 
-    public void Stop()
+    public void Stop() => StopAsync().GetAwaiter().GetResult();
+
+    public async Task StopAsync()
     {
-        _cts?.Cancel();
-        _cts = null;
-        _loopTask = null;
+        await _lifecycle.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (_loopTask is null || _cts is null) return;
+            await _cts.CancelAsync().ConfigureAwait(false);
+            await _loopTask.ConfigureAwait(false);
+            _cts.Dispose();
+            _cts = null;
+            _loopTask = null;
+            lock (_latestLock) _latest = null;
+        }
+        finally { _lifecycle.Release(); }
     }
 
     private async Task LoopAsync(CancellationToken cancellationToken)
@@ -107,9 +121,5 @@ public sealed class TemperatureTelemetryService : ITemperatureTelemetryService
         _logger.LogInformation("温控遥测循环结束");
     }
 
-    public ValueTask DisposeAsync()
-    {
-        Stop();
-        return ValueTask.CompletedTask;
-    }
+    public ValueTask DisposeAsync() => new(StopAsync());
 }

@@ -3,8 +3,12 @@ using System.Windows;
 using Ion.Core.Contracts;
 using Ion.Engine.Facades;
 using Ion.Engine.Pipeline;
+using Ion.Engine.Plc;
 using Ion.Engine.Telemetry;
 using Ion.Hardware.Core;
+using Ion.Hardware.Plc;
+using Ion.Hardware.Plc.Beckhoff;
+using Ion.Hardware.Plc.Mock;
 using Ion.Hardware.Temperature;
 using Ion.Hardware.Temperature.Implementations;
 using Ion.Hardware.Temperature.Mock;
@@ -36,6 +40,9 @@ namespace Ion.Shell
     /// </summary>
     public partial class App : PrismApplication
     {
+        private IHardwareFacade? _hardware;
+        private TelemetryPipeline? _pipeline;
+
         public App()
         {
             // 登录窗口关闭时不能因为「最后一个窗口」把进程带走
@@ -72,7 +79,19 @@ namespace Ion.Shell
                 return;
             }
 
-            if (!InitializationModule.RunPostLoginInitialization(Container))
+            bool initialized;
+            try
+            {
+                initialized = InitializationModule.RunPostLoginInitialization(Container);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "硬件装配失败");
+                MessageBox.Show(ex.GetBaseException().Message, "硬件初始化失败", MessageBoxButton.OK, MessageBoxImage.Error);
+                initialized = false;
+            }
+
+            if (!initialized)
             {
                 Container.Resolve<ISessionService>().SignOut();
                 Shutdown();
@@ -81,6 +100,21 @@ namespace Ion.Shell
 
             ShutdownMode = System.Windows.ShutdownMode.OnMainWindowClose;
             base.OnInitialized();
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            try
+            {
+                try { _hardware?.ShutdownAsync().GetAwaiter().GetResult(); }
+                finally { _pipeline?.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            }
+            catch (Exception ex) { Log.Error(ex, "硬件下电失败"); }
+            finally
+            {
+                Log.CloseAndFlush();
+                base.OnExit(e);
+            }
         }
 
         protected override void RegisterTypes(IContainerRegistry containerRegistry)
@@ -113,9 +147,14 @@ namespace Ion.Shell
         }
 
         /// <summary>组合根：硬件契约 + 驱动工厂 + 遥测管道 + 门面。</summary>
-        private static void RegisterHardware(IContainerRegistry containerRegistry)
+        private void RegisterHardware(IContainerRegistry containerRegistry)
         {
-            TemperatureControllerOptions options = LoadTemperatureOptions();
+            IConfiguration configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                .Build();
+            TemperatureControllerOptions options = LoadTemperatureOptions(configuration.GetSection("Hardware:TemperatureController"));
+            IConfigurationSection plcSection = configuration.GetSection("Hardware:Plc");
             containerRegistry.RegisterInstance(options);
 
             ILoggerFactory loggerFactory = LoggerFactory.Create(builder => builder.AddSerilog(Log.Logger, dispose: false));
@@ -130,8 +169,13 @@ namespace Ion.Shell
             containerRegistry.RegisterSingleton<ITemperatureController>(() =>
                 CreateTemperatureController(options, loggerFactory));
 
+            containerRegistry.RegisterSingleton<PlcAccessService>(() =>
+                new PlcAccessService(CreatePlcController(plcSection, loggerFactory), loggerFactory.CreateLogger<PlcAccessService>()));
+            containerRegistry.RegisterSingleton<IPlcSnapshotSource>(sp => sp.Resolve<PlcAccessService>());
+            containerRegistry.RegisterSingleton<IPlcCommands>(sp => sp.Resolve<PlcAccessService>());
+
             containerRegistry.RegisterSingleton<TelemetryPipeline>(sp =>
-                new TelemetryPipeline(
+                _pipeline = new TelemetryPipeline(
                     sp.Resolve<ITemperatureSampleRepository>(),
                     sp.Resolve<CsvTemperatureExporter>(),
                     loggerFactory.CreateLogger<TelemetryPipeline>()));
@@ -143,24 +187,38 @@ namespace Ion.Shell
                     loggerFactory.CreateLogger<TemperatureTelemetryService>()));
 
             containerRegistry.RegisterSingleton<IHardwareFacade>(sp =>
-                new HardwareFacade(
+                _hardware = new HardwareFacade(
                     sp.Resolve<IHardwareManager>(),
                     sp.Resolve<ITemperatureController>(),
                     sp.Resolve<ITemperatureTelemetryService>(),
-                    loggerFactory.CreateLogger<HardwareFacade>()));
+                    loggerFactory.CreateLogger<HardwareFacade>(),
+                    sp.Resolve<PlcAccessService>()));
 
             Log.Information("硬件装配完成：温控驱动 {Driver}，启用 {IsEnable}", options.Driver, options.IsEnable);
         }
 
-        private static TemperatureControllerOptions LoadTemperatureOptions()
+        private static IPlcController? CreatePlcController(IConfigurationSection section, ILoggerFactory loggerFactory)
         {
-            IConfiguration configuration = new ConfigurationBuilder()
-                .SetBasePath(AppContext.BaseDirectory)
-                .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
-                .Build();
+            if (!bool.TryParse(section["IsEnable"] ?? "true", out bool enabled))
+                throw new InvalidOperationException("Hardware:Plc:IsEnable 必须为 true 或 false。");
+            if (!enabled) return null;
 
-            IConfigurationSection section = configuration.GetSection("Hardware:TemperatureController");
+            string driver = section["Driver"]?.Trim() ?? "Mock";
+            if (string.Equals(driver, "Mock", StringComparison.OrdinalIgnoreCase))
+                return new MockPlcController(loggerFactory.CreateLogger<MockPlcController>());
+            if (!string.Equals(driver, "Beckhoff", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"未知的 Hardware:Plc:Driver：{driver}。");
 
+            string? amsNetId = section["AmsNetId"]?.Trim();
+            if (string.IsNullOrEmpty(amsNetId))
+                throw new InvalidOperationException("Beckhoff 驱动需要配置 Hardware:Plc:AmsNetId。");
+            if (!int.TryParse(section["AdsPort"] ?? "851", out int port) || port is < 1 or > ushort.MaxValue)
+                throw new InvalidOperationException("Hardware:Plc:AdsPort 必须是 1 到 65535 的整数。");
+            return new BeckhoffPlcController(amsNetId, port, loggerFactory.CreateLogger<BeckhoffPlcController>());
+        }
+
+        private static TemperatureControllerOptions LoadTemperatureOptions(IConfigurationSection section)
+        {
             return new TemperatureControllerOptions
             {
                 IsEnable = ParseBool(section["IsEnable"], true),

@@ -16,6 +16,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <ProjectReference Include="..\Ion.Hardware.Plc.Mock\Ion.Hardware.Plc.Mock.csproj" />
+    <ProjectReference Include="..\Ion.Hardware.Plc.Beckhoff\Ion.Hardware.Plc.Beckhoff.csproj" />
+    <ProjectReference Include="..\Ion.Engine\Ion.Engine.csproj" />
   </ItemGroup>
 
 </Project>

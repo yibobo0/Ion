@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
 using Ion.Engine.Facades;
+using Ion.Engine.Plc;
 using Ion.Hardware.Core;
 using Ion.Hardware.Temperature;
 using Prism.Commands;
@@ -30,16 +31,19 @@ namespace Ion.Modules.Debug.ViewModels
         public string AutoTune { get; init; } = string.Empty;
     }
 
-    /// <summary>设备调试视图模型：轮询门面快照，展示设备状态与温控通道遥测。</summary>
+    /// <summary>设备调试视图模型，从内存快照展示 PLC 与温控遥测。</summary>
     public class DebugViewModel : BindableBase
     {
         private readonly IHardwareFacade _hardwareFacade;
+        private readonly IPlcSnapshotSource _plc;
         private readonly DispatcherTimer _timer;
 
-        public DebugViewModel(IHardwareFacade hardwareFacade)
+        public DebugViewModel(IHardwareFacade hardwareFacade, IPlcSnapshotSource plc)
         {
             _hardwareFacade = hardwareFacade;
-            ReconnectCommand = new DelegateCommand(async () => await ReconnectAsync());
+            _plc = plc;
+            ReconnectCommand = new DelegateCommand(async () => await ReconnectAsync(), () => !IsBusy)
+                .ObservesProperty(() => IsBusy);
 
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
             _timer.Tick += (_, _) => Refresh();
@@ -50,6 +54,20 @@ namespace Ion.Modules.Debug.ViewModels
         public ObservableCollection<ChannelStatusRow> Channels { get; } = [];
 
         public DelegateCommand ReconnectCommand { get; }
+
+        private string _plcStatus = "暂无快照";
+        public string PlcStatus
+        {
+            get => _plcStatus;
+            private set => SetProperty(ref _plcStatus, value);
+        }
+
+        private string _reconnectError = string.Empty;
+        public string ReconnectError
+        {
+            get => _reconnectError;
+            private set => SetProperty(ref _reconnectError, value);
+        }
 
         private string _lastUpdate = "—";
         public string LastUpdate
@@ -84,6 +102,11 @@ namespace Ion.Modules.Debug.ViewModels
                 Devices.Add(new DeviceStatusRow { Name = device.Name, State = device.State.ToString() });
             }
 
+            PlcStatus = _plc.LatestSnapshot is { } plc
+                ? $"更新 {plc.Timestamp.LocalDateTime:HH:mm:ss.fff}    急停输入 {(plc.IO.EmergencyStop ? 1 : 0)}    " +
+                  $"运动初始化 {(plc.Interlocks.MotionInitialized ? 1 : 0)}    左升降轴位置 {plc.LeftElevator.ActualPosition:0.###}"
+                : "暂无快照";
+
             Channels.Clear();
             if (_hardwareFacade.LatestSnapshot is { } snapshot)
             {
@@ -103,6 +126,7 @@ namespace Ion.Modules.Debug.ViewModels
 
                 LastUpdate = snapshot.Timestamp.LocalDateTime.ToString("HH:mm:ss.fff");
             }
+            else LastUpdate = "—";
         }
 
         private async Task ReconnectAsync()
@@ -113,15 +137,16 @@ namespace Ion.Modules.Debug.ViewModels
             }
 
             IsBusy = true;
+            ReconnectError = string.Empty;
             try
             {
-                await _hardwareFacade.ShutdownAsync();
-                await _hardwareFacade.InitializeAsync();
-                Refresh();
+                await _hardwareFacade.ReconnectAsync();
             }
+            catch (Exception ex) { ReconnectError = $"重连失败：{ex.GetBaseException().Message}"; }
             finally
             {
                 IsBusy = false;
+                Refresh();
             }
         }
     }

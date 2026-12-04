@@ -33,6 +33,7 @@ Ion.slnx
 │  └─ Ion.Modules.Administration  首页 / 用户管理 / 角色权限
 ├─ Hardware/                    硬件抽象与厂商实现
 │  ├─ Ion.Hardware.Core         硬件通用约定
+│  ├─ Ion.Hardware.Plc          PLC 设备契约和快照，Beckhoff / Mock 实现
 │  ├─ Ion.Hardware.Camera       ┄ 相机接口；Basler / Hikvision / Mock 实现
 │  └─ Ion.Hardware.Motion       ┄ 运动控制接口；Googol / Mock 实现
 └─ Ion.Core.Tests               xUnit 测试
@@ -76,6 +77,30 @@ dotnet run --project Ion.Shell
 ```
 
 数据库路径优先级：环境变量 `ION_DB_PATH` > `App:DatabasePath` > 默认 `Data/ion.db`。
+
+## PLC 设备接入
+
+登录后打开「设备调试」可以观察 PLC 连接状态和轮询数据。默认配置选择 `Mock`。现场部署时，在 `Hardware:Plc` 下选择 `Driver = Beckhoff`，填写现有 PLC Runtime 的 `AmsNetId` 和 `AdsPort`，并确认上位机和 PLC 已配置对应的 ADS 路由。禁用 PLC 时设置 `IsEnable = false`。
+
+| 本期点表 | 设备层含义 |
+| --- | --- |
+| `.stIOState_s` | 46 字节的 I/O 反馈，含原始温度值、限位和急停输入 |
+| `.stInterLockData_s` | 23 字节的 PLC 联锁反馈 |
+| `.stLElevatorMotorState_s` | 189 字节的左片库轴反馈，含位置、速度和错误码 |
+| `.iConnectHeart`、`.bIfConnected_cs` | 连接期间维护的计数心跳和翻转位 |
+| `.bQueryLRobotPara`、`.bQueryRRobotPara` | 显式请求左、右机械手查询参数 |
+
+`IHardwareManager` 管理设备生命周期。`PlcAccessService` 对同一台 `IPlcController` 轮询，一轮完整读取后发布不可变快照。快照时间是主机完成本轮采集的时间，三个数据块来自分别执行的 ADS 读取。界面注入 `IPlcSnapshotSource`，直接读取最近的快照。
+
+```csharp
+// 调试页或状态显示。null 表示当前没有可用样本。
+var position = snapshots.LatestSnapshot?.LeftElevator.ActualPosition;
+
+// 需要查询机械手参数的流程注入 IPlcCommands。
+await commands.RequestRobotParametersAsync(RobotSide.Left, cancellationToken);
+```
+
+查询方法返回时，驱动已完成请求位的写入。后续如增加需要判断到位、超时、互斥的运动流程，由 Engine 的工位服务负责这些条件和步骤，复用同一设备的命令接口。Beckhoff 的符号、句柄、字节布局只出现在厂商驱动中。添加新点时可对照现有解码测试，用已知字节验证字段类型、顺序和长度，再接入快照。
 
 ## 权限模型
 

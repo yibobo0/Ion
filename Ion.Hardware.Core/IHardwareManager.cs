@@ -15,6 +15,9 @@ public interface IHardwareManager
     /// <summary>按顺序执行 InitializeAsync → ConnectAsync。</summary>
     Task InitializeAllAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>反序断开后顺序重连，保留已初始化的设备实例。</summary>
+    Task ReconnectAllAsync(CancellationToken cancellationToken = default);
+
     /// <summary>反序执行 DisconnectAsync → DisposeAsync。</summary>
     Task ShutdownAsync(CancellationToken cancellationToken = default);
 }

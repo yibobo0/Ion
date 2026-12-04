@@ -19,6 +19,9 @@
     <Project Path="Ion.Hardware.Motion.Googol/Ion.Hardware.Motion.Googol.csproj" />
     <Project Path="Ion.Hardware.Motion.Mock/Ion.Hardware.Motion.Mock.csproj" />
     <Project Path="Ion.Hardware.Motion/Ion.Hardware.Motion.csproj" />
+    <Project Path="Ion.Hardware.Plc/Ion.Hardware.Plc.csproj" />
+    <Project Path="Ion.Hardware.Plc.Beckhoff/Ion.Hardware.Plc.Beckhoff.csproj" />
+    <Project Path="Ion.Hardware.Plc.Mock/Ion.Hardware.Plc.Mock.csproj" />
     <Project Path="Ion.Hardware.Temperature/Ion.Hardware.Temperature.csproj" />
     <Project Path="Ion.Hardware.Temperature.Mock/Ion.Hardware.Temperature.Mock.csproj" />
     <Project Path="Ion.Hardware.Temperature.ZTIO/Ion.Hardware.Temperature.ZTIO.csproj" />

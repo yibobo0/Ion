@@ -18,6 +18,9 @@ public interface IHardwareFacade
     /// <summary>初始化并连接全部设备，启动遥测。</summary>
     Task InitializeAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>暂停采样，断开并重连原设备，成功后恢复采样。</summary>
+    Task ReconnectAsync(CancellationToken cancellationToken = default);
+
     /// <summary>停止遥测并反序下电。</summary>
     Task ShutdownAsync(CancellationToken cancellationToken = default);
 

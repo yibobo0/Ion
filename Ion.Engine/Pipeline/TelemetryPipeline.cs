@@ -17,7 +17,6 @@ public sealed class TelemetryPipeline : IAsyncDisposable
     private readonly ITemperatureSampleRepository _repository;
     private readonly CsvTemperatureExporter _csvExporter;
     private readonly ILogger<TelemetryPipeline> _logger;
-    private readonly CancellationTokenSource _cts = new();
     private readonly Task _consumerTask;
 
     public TelemetryPipeline(
@@ -46,25 +45,18 @@ public sealed class TelemetryPipeline : IAsyncDisposable
     {
         var batch = new List<TemperatureSample>();
 
-        try
+        while (await _channel.Reader.WaitToReadAsync().ConfigureAwait(false))
         {
-            while (await _channel.Reader.WaitToReadAsync(_cts.Token).ConfigureAwait(false))
+            while (_channel.Reader.TryRead(out TemperatureSample? sample))
             {
-                while (_channel.Reader.TryRead(out TemperatureSample? sample))
-                {
-                    batch.Add(sample);
-                }
-
-                if (batch.Count >= FlushBatchSize)
-                {
-                    await FlushAsync(batch).ConfigureAwait(false);
-                    batch.Clear();
-                }
+                batch.Add(sample);
             }
-        }
-        catch (OperationCanceledException)
-        {
-            // 正常退出
+
+            if (batch.Count >= FlushBatchSize)
+            {
+                await FlushAsync(batch).ConfigureAwait(false);
+                batch.Clear();
+            }
         }
 
         if (batch.Count > 0)
@@ -96,10 +88,7 @@ public sealed class TelemetryPipeline : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _cts.Cancel();
         _channel.Writer.TryComplete();
-        try { await _consumerTask.ConfigureAwait(false); }
-        catch { /* 忽略 */ }
-        _cts.Dispose();
+        await _consumerTask.ConfigureAwait(false);
     }
 }

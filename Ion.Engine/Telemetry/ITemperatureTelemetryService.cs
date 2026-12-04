@@ -11,4 +11,10 @@ public interface ITemperatureTelemetryService : IAsyncDisposable
     void Start();
 
     void Stop();
+
+    Task StopAsync()
+    {
+        Stop();
+        return Task.CompletedTask;
+    }
 }
